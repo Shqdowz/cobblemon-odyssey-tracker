@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobblemon Odyssey Tracker</title>
+  <meta name="description" content="Track the Cobblemon you have caught and the loot balls you have found in Cobblemon Odyssey.">
+  <meta name="theme-color" content="#0e1a22">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1a22'/%3E%3Cg fill='%235fd3c0'%3E%3Crect x='6' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='13' y='6' width='6' height='6' rx='1.5' opacity='.5'/%3E%3Crect x='20' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='6' y='13' width='6' height='6' rx='1.5' opacity='.5'/%3E%3Crect x='13' y='13' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='13' width='6' height='6' rx='1.5' opacity='.5'/%3E%3Crect x='6' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='13' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='20' width='6' height='6' rx='1.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <h1 class="brand">Cobblemon Odyssey <span>Tracker</span></h1>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#cobblemon" data-tab="cobblemon">Cobblemon</a>
+        <a href="#loot" data-tab="loot">Loot balls</a>
+        <a href="#updates" data-tab="updates">Updates<i class="dot" id="news-dot" hidden></i><span class="sr" id="news-dot-label" hidden> (new)</span></a>
+      </nav>
+      <button class="btn" id="open-backup" type="button">Backup</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <p class="notice" id="storage-notice" role="status" hidden>
+      Your browser is not letting this site save progress, so it will be lost when you close the tab. Open Backup to download a copy.
+    </p>
+  </div>
+
+  <main id="main" class="wrap">
+
+    <!-- Cobblemon -->
+    <section id="view-cobblemon" class="view" hidden aria-label="Cobblemon">
+      <div class="hero panel">
+        <div class="hero-side">
+          <p class="hero-count"><strong id="h-caught">0</strong> of <span id="h-total">0</span> caught</p>
+          <p class="hero-pct" id="h-pct">0%</p>
+          <ul class="rbars" id="rarity-bars"></ul>
+        </div>
+        <div class="mosaic" id="mosaic" role="img" aria-label=""></div>
+      </div>
+
+      <div class="layout">
+        <aside class="areas" aria-label="Areas">
+          <h2>Areas</h2>
+          <ul id="area-list"></ul>
+        </aside>
+
+        <div class="content">
+          <div class="toolbar" id="toolbar">
+            <div class="search">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input id="f-q" type="search" placeholder="Search by name, area or rarity" autocomplete="off" spellcheck="false" aria-label="Search Cobblemon">
+            </div>
+
+            <div class="row-controls">
+              <div class="seg" role="group" aria-label="Show">
+                <button type="button" data-status="all" aria-pressed="true">All</button>
+                <button type="button" data-status="missing" aria-pressed="false">Missing</button>
+                <button type="button" data-status="caught" aria-pressed="false">Caught</button>
+              </div>
+              <label class="select">
+                <span class="sr">Group by</span>
+                <select id="f-group">
+                  <option value="area">Group by area</option>
+                  <option value="rarity">Group by rarity</option>
+                  <option value="none">A to Z</option>
+                </select>
+              </label>
+              <label class="select only-narrow">
+                <span class="sr">Area</span>
+                <select id="f-area"></select>
+              </label>
+              <button type="button" class="link" id="f-clear" hidden>Clear filters</button>
+            </div>
+
+            <div class="chips" role="group" aria-label="Rarity" id="chips-rarity"></div>
+            <div class="chips" role="group" aria-label="How it spawns" id="chips-type"></div>
+          </div>
+
+          <p class="result-info" id="result-info" aria-live="polite"></p>
+          <div id="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loot balls -->
+    <section id="view-loot" class="view" hidden aria-label="Loot balls">
+      <div class="hero panel loot-hero">
+        <div class="lbar red"><div class="lbar-head"><span>Red balls</span><span id="l-red-n"></span></div><div class="track"><i id="l-red-bar"></i></div></div>
+        <div class="lbar gold"><div class="lbar-head"><span>Gold balls</span><span id="l-gold-n"></span></div><div class="track"><i id="l-gold-bar"></i></div></div>
+        <p class="hero-pct" id="l-pct"></p>
+      </div>
+
+      <div class="toolbar loot-toolbar">
+        <div class="search">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="l-q" type="search" placeholder="Search areas" autocomplete="off" spellcheck="false" aria-label="Search loot ball areas">
+        </div>
+        <div class="row-controls">
+          <label class="select">
+            <span class="sr">Sort</span>
+            <select id="l-sort">
+              <option value="name">A to Z</option>
+              <option value="most">Most left to find</option>
+              <option value="least">Least left to find</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="l-hide"> <span>Hide finished areas</span></label>
+        </div>
+      </div>
+
+      <p class="result-info" id="l-info" aria-live="polite"></p>
+      <div class="loot" id="loot-list"></div>
+    </section>
+
+    <!-- Updates and about -->
+    <section id="view-updates" class="view prose" hidden aria-label="Updates">
+      <h2>Updates</h2>
+      <div id="news"></div>
+
+      <h2>About this tracker</h2>
+      <p>The Cobblemon list is based on AriaBnuuy's Pokémon Location Guide. The goal is every Cobblemon shown in the in-game PokéNav and FishingNav, plus honey tree spawns.</p>
+      <p>Some Cobblemon might be missing or have a wrong name, and some may be merged or split differently than you expect. If you spot one, tell me on Discord: <strong>@shqdowz</strong>.</p>
+      <p>Catching a Cobblemon ticks it everywhere it spawns, and the totals count each one once. Your progress lives in this browser only. Use Backup to copy it to another device.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Data updated <span id="data-date"></span></span>
+  </footer>
+
+  <dialog id="backup" aria-labelledby="backup-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="backup-title">Backup</h2>
+      <button class="btn ghost" value="close" aria-label="Close">Close</button>
+    </form>
+
+    <section>
+      <h3>Save a copy</h3>
+      <p>Your progress is stored in this browser. Download it to keep it safe or move it to another device.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="b-download">Download file</button>
+        <button type="button" class="btn" id="b-copy">Copy as text</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Restore a copy</h3>
+      <p>Choose a backup file, or paste the text you copied. This replaces your current progress.</p>
+      <div class="actions">
+        <label class="btn file">Choose file<input type="file" id="b-file" accept=".json,application/json"></label>
+      </div>
+      <textarea id="b-text" rows="3" placeholder="Paste backup text here" spellcheck="false" aria-label="Backup text"></textarea>
+      <div class="actions"><button type="button" class="btn" id="b-restore">Restore from text</button></div>
+    </section>
+
+    <section>
+      <h3>Bring over your Google Sheet</h3>
+      <p>In your copy of the sheet, select columns A and B of the Cobblemon Tracker (Caught? and Name), copy, and paste here. To bring loot balls too, copy columns A to C of the Loot Ball Tracker and paste them as well. Anything already ticked here stays ticked.</p>
+      <textarea id="b-sheet" rows="4" placeholder="Paste from the sheet here" spellcheck="false" aria-label="Pasted sheet data"></textarea>
+      <div class="actions"><button type="button" class="btn" id="b-import">Import</button></div>
+    </section>
+
+    <section>
+      <h3>Start over</h3>
+      <p>Clears every Cobblemon and loot ball you have ticked in this browser.</p>
+      <div class="actions"><button type="button" class="btn danger" id="b-reset">Reset all progress</button></div>
+    </section>
+
+    <p class="dlg-status" id="b-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="updates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
