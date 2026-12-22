@@ -20,9 +20,9 @@
   const RARITY_CLASS = { 'Common': 'r-common', 'Uncommon': 'r-uncommon', 'Rare': 'r-rare', 'Ultra Rare': 'r-ultra-rare', 'N/A': 'r-na' };
   const rarityClass = r => RARITY_CLASS[r] || 'r-na';
 
-  const TYPES = ['Land', 'Water', 'Fishing', 'Honey tree'];
+  const TYPES = ['Land', 'Water', 'Fishing', 'Honey Tree'];
   const spawnType = area => {
-    if (/^honey tree/i.test(area)) return 'Honey tree';
+    if (/^honey tree/i.test(area)) return 'Honey Tree';
     if (/\(fishing\)/i.test(area)) return 'Fishing';
     if (/\(water\)/i.test(area)) return 'Water';
     return 'Land';

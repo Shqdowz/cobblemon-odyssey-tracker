@@ -1,6 +1,3 @@
-// Cobblemon Odyssey Tracker - game data.
-// Edit by hand or regenerate with tools/convert.py. Players' progress is matched by name,
-// so adding rows is always safe. To rename a Cobblemon, add it to `renames` in updates.js.
 window.TRACKER_DATA = {
   // name, rarity (Common / Uncommon / Rare / Ultra Rare / N/A), area
   // (sheetName is only used when players import from the old Google Sheet)
