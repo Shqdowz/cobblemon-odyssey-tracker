@@ -17,6 +17,7 @@ if not src:
 # Corrections applied on every run, so re-converting the sheet does not undo them.
 NAME_FIXES = {"Scrafty": "Scraggy"}                    # Cobblemon names
 LOOT_RENAMES = {"Khazar Quarry (2)": "Khazar"}         # second "Khazar Quarry" row in the sheet
+MULTIPLE_AREAS = {"Enchanted Forest", "Great Desert"}  # several in-game areas share one loot count (shows the [i] note)
 
 out = pathlib.Path(__file__).resolve().parent.parent / "data.js"
 
@@ -67,9 +68,11 @@ lines.append("  ],")
 lines.append("")
 lines.append("  // Loot balls per area: how many red and gold balls exist")
 lines.append("  // (sheetName is only used when players import from the old Google Sheet)")
+lines.append("  // (multiple: true shows an [i] note that several areas share this name's count)")
 lines.append("  lootBalls: [")
 for n, r, g, was in balls:
     extra = f", sheetName: {js(was)}" if was else ""
+    extra += ", multiple: true" if n in MULTIPLE_AREAS else ""
     lines.append(f"    {{ area: {js(n)}, red: {r}, gold: {g}{extra} }},")
 lines.append("  ],")
 lines.append("};")
