@@ -5,7 +5,7 @@ window.TRACKER_UPDATES = {
       title: "New Cobblemon & Loot Ball additions!",
       items: [
         "Cobblemon: added Dawn River, Solsticity - Catacombs, and a few missing ones from other areas.",
-        "Loot Balls: added IPSB & Salar Cave.",
+        "Loot Balls: added ICSB & Salar Cave.",
         "Certain areas have their Loot Balls split over multiple areas. An (i) icon explains this where applicable.",
       ],
     },

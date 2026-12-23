@@ -525,7 +525,7 @@ window.TRACKER_DATA = {
     { area: "Great Desert", red: 14, gold: 1, multiple: true },
     { area: "Rocky Peak", red: 15, gold: 2 },
     { area: "Novair", red: 22, gold: 2 },
-    { area: "IPSB", red: 3, gold: 1 },
+    { area: "ICSB", red: 3, gold: 1 },
     { area: "Salar Cave", red: 15, gold: 2 },
   ],
 };
