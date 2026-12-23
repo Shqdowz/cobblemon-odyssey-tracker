@@ -65,7 +65,7 @@
 
   const loot = [];
   for (const l of DATA.lootBalls) {
-    loot.push({ id: slug(l.area), area: l.area, red: l.red, gold: l.gold, sheetName: l.sheetName || '', hay: fold(l.area), n: loot.length });
+    loot.push({ id: slug(l.area), area: l.area, red: l.red, gold: l.gold, sheetName: l.sheetName || '', multiple: !!l.multiple, hay: fold(l.area), n: loot.length });
   }
 
   function bySpawn(a, b) {
@@ -321,8 +321,10 @@
 
     $('#loot-list').innerHTML = list.map(l => {
       const v = lootGet(l), rem = left(l);
+      const tipId = 'tip-' + l.id;
+      const info = l.multiple ? `<span class="tipwrap"><button type="button" class="info" aria-label="Why these numbers differ" aria-describedby="${esc(tipId)}">i</button><span class="tip" role="tooltip" id="${esc(tipId)}">There are multiple "${esc(l.area)}" areas contributing to the "${esc(l.area)}" Loot Ball count. This is why the numbers don't match the main area's numbers.</span></span>` : '';
       return `<div class="lrow${rem === 0 ? ' done' : ''}">
-        <h3>${esc(l.area)}</h3>
+        <h3>${esc(l.area)}${info}</h3>
         ${stepper(l, 'red', v.red, l.red)}
         ${stepper(l, 'gold', v.gold, l.gold)}
         <span class="left"><strong>${pct(v.red + v.gold, l.red + l.gold)}%</strong><span>${rem === 0 ? 'Done' : rem + ' left'}</span></span>
@@ -435,6 +437,16 @@
       prog.loot[l.id] = { ...cur, [kind]: next };
       save();
       keepFocus(renderLoot);
+    });
+
+    // [i] notes: hover and keyboard focus are handled in CSS; a click or tap toggles them for touch screens
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.info');
+      $$('.tipwrap.open').forEach(w => { if (!btn || w !== btn.parentElement) w.classList.remove('open'); });
+      if (btn) btn.parentElement.classList.toggle('open');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') $$('.tipwrap.open').forEach(w => w.classList.remove('open'));
     });
 
     document.addEventListener('keydown', e => {
