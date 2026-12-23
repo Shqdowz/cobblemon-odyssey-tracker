@@ -12,6 +12,7 @@ window.TRACKER_UPDATES = {
   ],
 
   renames: {
+    "Alolamola": "Alomomola",
     // "Old name": "New name",
   },
 };
