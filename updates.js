@@ -1,8 +1,16 @@
 window.TRACKER_UPDATES = {
   changelog: [
     {
+      date: "2026-12-25",
+      title: "v0.3",
+      items: [
+        "Cobblemon: added Fortress of Echoes & fixed Marsh's Stunfisk (Galarian).",
+        "Loot Balls: added Bamboo Forest, Fortress of Echoes, Seinokura & Solsticity - Catacombs.",
+      ],
+    },
+    {
       date: "2026-12-23",
-      title: "New Cobblemon & Loot Ball additions!",
+      title: "v0.2",
       items: [
         "Cobblemon: added Dawn River, Solsticity - Catacombs, and a few missing ones from other areas.",
         "Loot Balls: added ICSB & Salar Cave.",
@@ -11,7 +19,7 @@ window.TRACKER_UPDATES = {
     },
     {
       date: "2026-12-22",
-      title: "The tracker is now a website!",
+      title: "v0.1 - The tracker is now a website!",
       items: [
         "Search and filter by name, area, rarity or how it spawns (land, water, fishing, Honey Tree).",
         "Your progress is saved in this browser. Newly added Cobblemon show up on their own and your progress is retained.",
