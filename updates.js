@@ -4,9 +4,8 @@ window.TRACKER_UPDATES = {
       date: "2026-12-25",
       title: "v0.3",
       items: [
-        "Cobblemon: added Dawn River, Solsticity - Catacombs, and a few missing ones from other areas.",
-        "Loot Balls: added ICSB & Salar Cave.",
-        "Certain areas have their Loot Balls split over multiple areas. An (i) icon explains this where applicable.",
+        "Cobblemon: added Fortress of Echoes & fixed Marsh's Stunfisk (Galarian).",
+        "Loot Balls: added Bamboo Forest, Fortress of Echoes, Seinokura & Solsticity - Catacombs.",
       ],
     },
     {
