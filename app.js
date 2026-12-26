@@ -73,7 +73,7 @@
   }
 
   // ---------- saved progress ----------
-  const prog = { caught: new Set(), loot: {}, seenNews: '' };
+  const prog = { caught: new Set(), loot: {}, seenNews: '', name: '' };
   let canSave = true;
 
   function probeStorage() {
@@ -97,6 +97,7 @@
       if (v && typeof v === 'object') prog.loot[id] = { red: Math.max(0, v.red | 0), gold: Math.max(0, v.gold | 0) };
     }
     prog.seenNews = typeof obj.seenNews === 'string' ? obj.seenNews : prog.seenNews;
+    prog.name = typeof obj.name === 'string' ? obj.name.slice(0, 24) : prog.name;
     return applyRenames();
   }
 
@@ -115,7 +116,7 @@
   function save() {
     if (!canSave) return;
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, caught: [...prog.caught], loot: prog.loot, seenNews: prog.seenNews }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, caught: [...prog.caught], loot: prog.loot, seenNews: prog.seenNews, name: prog.name }));
     } catch (e) {
       canSave = false;
       $('#storage-notice').hidden = false;
@@ -458,6 +459,7 @@
     });
 
     bindBackup();
+    bindShare();
   }
 
   function clearFilters() {
@@ -467,9 +469,196 @@
     renderCobblemon();
   }
 
+
+  // ---------- share ----------
+  function shareStats() {
+    const t = totals();
+    const byRarity = rarities.map(r => {
+      const ids = speciesByRarity.get(r);
+      let c = 0; for (const id of ids) if (isCaught(id)) c++;
+      return { r, c, n: ids.size };
+    });
+    let areasDone = 0;
+    for (const n of areaNames) { const st = areaStats(n); if (st.total && st.caught === st.total) areasDone++; }
+    let fr = 0, fg = 0, tr = 0, tg = 0, lootDone = 0;
+    for (const l of loot) {
+      const v = lootGet(l);
+      fr += v.red; fg += v.gold; tr += l.red; tg += l.gold;
+      if (v.red >= l.red && v.gold >= l.gold) lootDone++;
+    }
+    return { t, byRarity, areasDone, areaTotal: areaNames.length, fr, fg, tr, tg, lootDone, lootTotal: loot.length };
+  }
+
+  const siteUrl = () => /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
+
+  function shareText() {
+    const s = shareStats();
+    const who = prog.name.trim();
+    const lines = [
+      who ? `${who}'s Cobblemon Odyssey progress` : 'My Cobblemon Odyssey progress',
+      `Cobblemon: ${s.t.caught}/${s.t.total} (${pct(s.t.caught, s.t.total)}%)`,
+      s.byRarity.map(x => `${rarityLabel(x.r)} ${x.c}/${x.n}`).join(' | '),
+      `Areas completed: ${s.areasDone}/${s.areaTotal}`,
+      `Loot balls: Red ${s.fr}/${s.tr} | Gold ${s.fg}/${s.tg} (${pct(s.fr + s.fg, s.tr + s.tg)}%)`,
+      `Loot areas finished: ${s.lootDone}/${s.lootTotal}`,
+    ];
+    const url = siteUrl();
+    if (url) lines.push(url);
+    return lines.join('\n');
+  }
+
+  function drawShare(canvas) {
+    const W = 1200, H = 630, S = 2;
+    canvas.width = W * S; canvas.height = H * S;
+    const c = canvas.getContext('2d');
+    c.scale(S, S);
+    const css = getComputedStyle(document.documentElement);
+    const col = n => css.getPropertyValue(n).trim();
+    const FONT = '"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif';
+    const font = (w, px) => { c.font = `${w} ${px}px ${FONT}`; };
+    const rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+    const rarityColor = r => col({ 'Common': '--common', 'Uncommon': '--uncommon', 'Rare': '--rare', 'Ultra Rare': '--ultra-rare' }[r] || '--na');
+    const s = shareStats();
+    const who = prog.name.trim();
+
+    c.fillStyle = col('--bg'); c.fillRect(0, 0, W, H);
+    rr(24, 24, W - 48, H - 48, 22); c.fillStyle = col('--panel'); c.fill();
+    c.lineWidth = 1.5; c.strokeStyle = col('--line'); c.stroke();
+
+    // header
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    font(800, 32); c.fillStyle = col('--text');
+    const title = 'Cobblemon Odyssey';
+    c.fillText(title, 64, 82);
+    const tw = c.measureText(title + ' ').width;
+    font(300, 32); c.fillStyle = col('--muted'); c.fillText('Tracker', 64 + tw, 82);
+    if (who) { font(700, 30); c.fillStyle = col('--accent'); c.textAlign = 'right'; c.fillText(who, W - 64, 82); c.textAlign = 'left'; }
+    c.fillStyle = col('--line'); c.fillRect(64, 106, W - 128, 1.5);
+
+    // left column: headline numbers
+    font(800, 96); c.fillStyle = col('--text'); c.fillText(String(s.t.caught), 64, 214);
+    font(500, 28); c.fillStyle = col('--muted'); c.fillText(`of ${s.t.total} Cobblemon caught`, 64, 254);
+    font(700, 28); c.fillStyle = col('--accent');
+    c.fillText(s.t.total && s.t.caught === s.t.total ? 'Every Cobblemon caught' : `${pct(s.t.caught, s.t.total)}% complete`, 64, 294);
+
+    // rarity bars
+    let y = 346;
+    for (const x of s.byRarity) {
+      font(500, 19); c.fillStyle = col('--muted'); c.textAlign = 'left'; c.fillText(rarityLabel(x.r), 64, y + 6);
+      rr(184, y - 8, 150, 10, 5); c.fillStyle = '#0b151b'; c.fill();
+      if (x.n && x.c) { rr(184, y - 8, Math.max(10, 150 * x.c / x.n), 10, 5); c.fillStyle = rarityColor(x.r); c.fill(); }
+      font(500, 19); c.fillStyle = col('--muted'); c.textAlign = 'right'; c.fillText(`${x.c}/${x.n}`, 404, y + 6);
+      c.textAlign = 'left';
+      y += 36;
+    }
+    font(500, 20); c.fillStyle = col('--muted');
+    c.fillText(`Areas completed: ${s.areasDone} of ${s.areaTotal}`, 64, y + 20);
+
+    // mosaic: one square per species, filled once caught
+    const cells = [...species.values()].sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || a.name.localeCompare(b.name));
+    const mx = 460, my = 132, mw = W - 64 - mx, mh = 262, gap = 4;
+    let size = 20, cols = 1;
+    for (; size > 7; size--) {
+      cols = Math.max(1, Math.floor((mw + gap) / (size + gap)));
+      if (Math.ceil(cells.length / cols) * (size + gap) - gap <= mh) break;
+    }
+    cells.forEach((sp, i) => {
+      const x = mx + (i % cols) * (size + gap), yy = my + Math.floor(i / cols) * (size + gap);
+      const rc = rarityColor(sp.rarity);
+      rr(x, yy, size, size, Math.max(2, size * 0.25));
+      if (isCaught(sp.id)) { c.fillStyle = rc; c.fill(); }
+      else { c.globalAlpha = 0.16; c.fillStyle = rc; c.fill(); c.globalAlpha = 0.3; c.lineWidth = 1; c.strokeStyle = rc; c.stroke(); c.globalAlpha = 1; }
+    });
+
+    // loot balls
+    const bars = [
+      ['Red balls', s.fr, s.tr, col('--red')],
+      ['Gold balls', s.fg, s.tg, col('--gold')],
+    ];
+    let ly = 446;
+    for (const [label, have, total, color] of bars) {
+      font(600, 22); c.fillStyle = col('--text'); c.textAlign = 'left'; c.fillText(label, mx, ly);
+      c.textAlign = 'right'; c.fillText(`${have} of ${total}`, W - 64, ly); c.textAlign = 'left';
+      rr(mx, ly + 12, mw, 12, 6); c.fillStyle = '#0b151b'; c.fill();
+      if (total && have) { rr(mx, ly + 12, Math.max(12, mw * have / total), 12, 6); c.fillStyle = color; c.fill(); }
+      ly += 58;
+    }
+    font(500, 20); c.fillStyle = col('--muted');
+    c.fillText(`Loot areas finished: ${s.lootDone} of ${s.lootTotal}`, mx, ly + 8);
+    font(700, 20); c.fillStyle = col('--accent'); c.textAlign = 'right';
+    c.fillText(`${pct(s.fr + s.fg, s.tr + s.tg)}% complete`, W - 64, ly + 8); c.textAlign = 'left';
+
+    // footer
+    const url = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    if (url) { font(400, 18); c.fillStyle = col('--muted'); c.fillText(url, 64, H - 48); }
+  }
+
+  async function renderShare() {
+    try {
+      await Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('400 20px "Bricolage Grotesque"')]);
+    } catch (e) { /* fall back to system font */ }
+    drawShare($('#share-canvas'));
+  }
+
+  const canvasBlob = () => new Promise(res => $('#share-canvas').toBlob(res, 'image/png'));
+
+  function bindShare() {
+    const dlg = $('#share');
+    const say = (msg, bad) => { const el = $('#s-status'); el.textContent = msg; el.classList.toggle('bad', !!bad); };
+    const FILE = 'cobblemon-odyssey-progress.png';
+
+    $('#open-share').addEventListener('click', async () => {
+      say('');
+      $('#share-name').value = prog.name;
+      dlg.showModal();
+      await renderShare();
+      try {
+        const probe = new File([new Blob(['x'], { type: 'image/png' })], FILE, { type: 'image/png' });
+        $('#s-share').hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }));
+      } catch (e) { $('#s-share').hidden = true; }
+    });
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+    $('#share-name').addEventListener('input', e => {
+      prog.name = e.target.value.slice(0, 24);
+      save();
+      renderShare();
+    });
+
+    $('#s-download').addEventListener('click', async () => {
+      const blob = await canvasBlob();
+      if (!blob) return say('Could not make the image in this browser. Use Copy as text instead.', true);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = FILE;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      say('Image downloaded.');
+    });
+
+    $('#s-copy-image').addEventListener('click', async () => {
+      try {
+        const blob = await canvasBlob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        say('Image copied. Paste it into your chat.');
+      } catch (e) { say('This browser would not copy the image. Use Download image instead.', true); }
+    });
+
+    $('#s-copy-text').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shareText()); say('Text copied. Paste it into your chat.'); }
+      catch (e) { say('This browser would not copy the text.', true); }
+    });
+
+    $('#s-share').addEventListener('click', async () => {
+      try {
+        const blob = await canvasBlob();
+        await navigator.share({ files: [new File([blob], FILE, { type: 'image/png' })], text: shareText() });
+      } catch (e) { if (e && e.name !== 'AbortError') say('Sharing did not work. Use Download image instead.', true); }
+    });
+  }
+
   // ---------- backup dialog ----------
   function snapshot() {
-    return JSON.stringify({ app: 'cobblemon-odyssey-tracker', v: 1, caught: [...prog.caught].sort(), loot: prog.loot }, null, 2);
+    return JSON.stringify({ app: 'cobblemon-odyssey-tracker', v: 1, caught: [...prog.caught].sort(), loot: prog.loot, name: prog.name }, null, 2);
   }
 
   function say(msg, bad) {

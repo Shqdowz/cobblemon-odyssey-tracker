@@ -275,6 +275,15 @@ dialog textarea {
   width: 100%; resize: vertical; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; margin-top: 10px; font-size: 0.875rem;
 }
 dialog textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.top-actions { display: flex; gap: 8px; }
+dialog.wide { width: min(720px, calc(100vw - 24px)); }
+.field { display: grid; gap: 6px; margin: 8px 0 14px; color: #c5d3dc; font-size: 0.925rem; }
+.field input {
+  padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-size: 1rem;
+}
+.field input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+#share-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+dialog.wide .actions { margin: 14px 0 6px; }
 .dlg-status { min-height: 1.5em; color: var(--accent); font-size: 0.925rem; margin: 0; }
 .dlg-status.bad { color: #ff9a97; }
 
@@ -289,6 +298,8 @@ dialog textarea:focus { border-color: var(--accent); outline: none; box-shadow: 
   .lrow .left { grid-column: 2; grid-row: 1; justify-self: end; }
 }
 @media (max-width: 620px) {
+  .brand span { display: none; }
+  .top-actions .btn { padding: 6px 12px; }
   .wrap { padding-inline: 14px; }
   .top-inner { gap: 12px; }
   .tabs { order: 3; width: 100%; overflow-x: auto; }
