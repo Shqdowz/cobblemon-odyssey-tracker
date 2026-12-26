@@ -542,5 +542,7 @@ window.TRACKER_DATA = {
     { area: "Solsticity - Marina", red: 26, gold: 4 },
     { area: "Solsticity - Sewer", red: 15, gold: 3 },
     { area: "Sombrepine Forest", red: 15, gold: 2 },
+    { area: "Victory Road", red: 20, gold: 2 },
+    { area: "Pokémon League", red: 3, gold: 0 },
   ],
 };

@@ -20,7 +20,10 @@
         <a href="#loot" data-tab="loot">Loot balls</a>
         <a href="#updates" data-tab="updates">Updates<i class="dot" id="news-dot" hidden></i><span class="sr" id="news-dot-label" hidden> (new)</span></a>
       </nav>
-      <button class="btn" id="open-backup" type="button">Backup</button>
+      <div class="top-actions">
+        <button class="btn" id="open-share" type="button">Share</button>
+        <button class="btn" id="open-backup" type="button">Backup</button>
+      </div>
     </div>
   </header>
 
@@ -172,6 +175,28 @@
     </section>
 
     <p class="dlg-status" id="b-status" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="share" class="wide" aria-labelledby="share-title">
+    <form method="dialog" class="dlg-head">
+      <h2 id="share-title">Share your progress</h2>
+      <button class="btn ghost" value="close" aria-label="Close">Close</button>
+    </form>
+
+    <label class="field">
+      <span>Your name (optional)</span>
+      <input id="share-name" type="text" maxlength="24" placeholder="Shown at the top of the image" autocomplete="off" spellcheck="false">
+    </label>
+
+    <canvas id="share-canvas" role="img" aria-label="Preview of your progress image"></canvas>
+
+    <div class="actions">
+      <button type="button" class="btn" id="s-download">Download image</button>
+      <button type="button" class="btn" id="s-copy-image">Copy image</button>
+      <button type="button" class="btn" id="s-copy-text">Copy as text</button>
+      <button type="button" class="btn" id="s-share" hidden>Share…</button>
+    </div>
+    <p class="dlg-status" id="s-status" role="status" aria-live="polite"></p>
   </dialog>
 
   <script src="data.js"></script>
