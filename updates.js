@@ -1,6 +1,14 @@
 window.TRACKER_UPDATES = {
   changelog: [
     {
+      date: "2026-12-26",
+      title: "v0.4",
+      items: [
+        "Loot Balls: added Victory Road & Pokémon League.",
+        "Added a share button, allowing you to share your progress through an image or text.",
+      ],
+    },
+    {
       date: "2026-12-25",
       title: "v0.3",
       items: [
